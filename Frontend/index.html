@@ -1,10 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MP3-Station</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+
+<header class="topbar">
+    <h1 class="logo">MP3-Station</h1>
+    <nav class="nav">
+        <a href="#accueil" class="active">Accueil</a>
+        <a href="#importation">Importation</a>
+    </nav>
+    <input type="search" class="search" placeholder="Rechercher un titre, un artiste…" aria-label="Rechercher">
+</header>
+
+<div class="layout">
+    <aside class="sidebar"></aside>
+
+    <main class="main" id="accueil">
+        <section class="imports">
+            <div class="content" id="songscontainer"></div>
+            <div class="content" id="playlistcontainer"></div>
+        </section>
+    </main>
+</div>
 
 </body>
 </html>
