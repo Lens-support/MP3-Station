@@ -15,7 +15,7 @@ def index():
 
 @app.route("/upload", methods=["POST"])
 def upload():
-    f = request.files.get("fichier")
+    f = request.files.get("file")
     if not f or f.filename == "":
         return "Aucun fichier", 400
 
