@@ -3,7 +3,7 @@ import re
 import shutil
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-LIBRARY_DIR = os.path.join(os.path.dirname(BASE_DIR), "Storage", "Library")
+LIBRARY_DIR = os.path.join(os.path.dirname(BASE_DIR), "storage", "library")
 
 
 def _clean(name):

@@ -3,7 +3,7 @@ from werkzeug.utils import secure_filename
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(BASE_DIR)
-INBOX_DIR = os.path.join(PROJECT_ROOT, "Storage", "Inbox")
+INBOX_DIR = os.path.join(PROJECT_ROOT, "storage", "inbox")
 os.makedirs(INBOX_DIR, exist_ok=True)
 
 ALLOWED_EXTENSIONS = {".mp3"}
