@@ -2,6 +2,7 @@ import os
 from flask import Flask, request, send_from_directory
 from importer import import_file
 from database import init_db
+from scanner import process_inbox
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
@@ -24,12 +25,23 @@ def upload():
         chemin = import_file(f)
     except ValueError as e:
         return str(e), 400
+    process_inbox()
 
-    return f"Importé : {os.path.basename(chemin)}"
+    resultats = process_inbox()
+
+    if not resultats:
+        return "Fichier importé, mais aucun morceau traité.", 500
+
+    return f"Importé et organisé : {os.path.basename(chemin)}"
+
+
+
+
 
 
 if __name__ == "__main__":
     init_db()
     app.run(debug=True)
+
 
 
