@@ -1,6 +1,7 @@
 import os
 from flask import Flask, request, send_from_directory
 from importer import import_file
+from database import init_db
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
@@ -28,4 +29,7 @@ def upload():
 
 
 if __name__ == "__main__":
+    init_db()
     app.run(debug=True)
+
+

@@ -3,7 +3,7 @@ import sqlite3
 from contextlib import closing
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(os.path.dirname(BASE_DIR), "Database", "music.db")
+DB_PATH = os.path.join(os.path.dirname(BASE_DIR), "database", "music.db")
 
 
 def _connect():
@@ -14,29 +14,70 @@ def _connect():
 
 def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+
     with closing(_connect()) as conn, conn:
         conn.executescript("""
             CREATE TABLE IF NOT EXISTS Artists (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT, country TEXT
+                name TEXT,
+                country TEXT
             );
+
             CREATE TABLE IF NOT EXISTS Albums (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT, Artist_id INTEGER,
-                release_date TEXT, cover_path TEXT
+                title TEXT,
+                Artist_id INTEGER,
+                release_date TEXT,
+                cover_path TEXT,
+
+                FOREIGN KEY (Artist_id)
+                    REFERENCES Artists(id)
+                    ON DELETE RESTRICT
             );
+
             CREATE TABLE IF NOT EXISTS tracks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title TEXT, album_id INTEGER,
-                track_number INTEGER, duration INTEGER, file_path TEXT
+                title TEXT,
+                album_id INTEGER,
+                track_number INTEGER,
+                duration INTEGER,
+                file_path TEXT,
+
+                FOREIGN KEY (album_id)
+                    REFERENCES Albums(id)
+                    ON DELETE SET NULL
             );
+
             CREATE TABLE IF NOT EXISTS playlist (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT, created_at TEXT
+                name TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
             );
+
             CREATE TABLE IF NOT EXISTS playlist_tracks (
-                playlist_id INTEGER, track_id INTEGER, position INTEGER
+                playlist_id INTEGER,
+                track_id INTEGER,
+                position INTEGER,
+
+                PRIMARY KEY (playlist_id, track_id),
+
+                FOREIGN KEY (playlist_id)
+                    REFERENCES playlist(id)
+                    ON DELETE CASCADE,
+
+                FOREIGN KEY (track_id)
+                    REFERENCES tracks(id)
+                    ON DELETE CASCADE
             );
+
+            CREATE INDEX IF NOT EXISTS idx_tracks_album
+            ON tracks(album_id);
+
+            CREATE INDEX IF NOT EXISTS idx_albums_artist
+            ON Albums(Artist_id);
+
+            CREATE INDEX IF NOT EXISTS idx_playlist_tracks_position
+            ON playlist_tracks(playlist_id, position);
         """)
 
 
