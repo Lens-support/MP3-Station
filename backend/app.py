@@ -60,6 +60,10 @@ def get_library():
 
     return jsonify({"tracks": tracks})
 
+@app.route("/audio/<path:filename>")
+def play_audio(filename):
+    return send_from_directory(LIBRARY_DIR, filename)
+
 
 if __name__ == "__main__":
     init_db()
