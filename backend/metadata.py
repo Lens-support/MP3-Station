@@ -1,9 +1,9 @@
 import os
-from mutagen.mp3 import MP3
+from mutagen import File
 
 
 def extract_metadata(path):
-    audio = MP3(path, easy=True)
+    audio = File(path, easy=True)
 
     def tag(key, default=""):
         return audio.get(key, [default])[0]
