@@ -25,7 +25,6 @@ def upload():
         chemin = import_file(f)
     except ValueError as e:
         return str(e), 400
-    process_inbox()
 
     resultats = process_inbox()
 
