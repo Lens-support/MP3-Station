@@ -215,3 +215,60 @@ button:hover {
         flex-direction: column;
     }
 }
+/* CUSTOM PLAYER */
+
+.player-section {
+    width: 100%;
+    margin-bottom: 3rem;
+}
+
+.mp3 {
+    display: block;
+    width: min(624px, 100%);
+    height: auto;
+    font-family: Arial, Helvetica, sans-serif;
+    user-select: none;
+}
+
+.mp3 [role="button"],
+.mp3 [role="slider"] {
+    cursor: pointer;
+    outline: none;
+}
+
+.mp3 .focus {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 3;
+}
+
+.mp3 :focus-visible .focus {
+    stroke: #0088FF;
+}
+
+.mp3 .star path {
+    fill: #888;
+}
+
+.mp3 .star[aria-pressed="true"] path {
+    fill: #FFC400;
+}
+
+.mp3 text {
+    fill: #111;
+}
+
+.mp3 .pause,
+.mp3.playing .play {
+    display: none;
+}
+
+.mp3.playing .pause {
+    display: inline;
+}
+
+/* AUDIO INVISIBLE */
+
+#audio-player {
+    display: none;
+}

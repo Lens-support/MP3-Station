@@ -21,17 +21,19 @@ async function loadLibrary() {
         trackElement.className = "track-item";
         trackElement.textContent = track.filename;
 
-        trackElement.addEventListener("click", function () {
+
+        trackElement.addEventListener("click", function() {
 
             const encodedPath = track.path
                 .split("/")
                 .map(encodeURIComponent)
                 .join("/");
 
-            player.src = "/audio/" + encodedPath;
+            const audioUrl = "/audio/" + encodedPath;
 
-            player.play();
+            loadTrack(audioUrl, track.filename);
         });
+
 
         container.appendChild(trackElement);
     }
