@@ -1,55 +1,67 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>MP3-Station</title>
+
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
 
 <header class="topbar">
     <h1 class="logo">MP3-Station</h1>
-    <nav class="nav">
-        <a href="#accueil" class="active">Accueil</a>
-        <a href="#importation">Importation</a>
-    </nav>
-    <input type="search" class="search" placeholder="Rechercher un titre, un artiste…" aria-label="Rechercher">
+
+    <input
+            type="search"
+            class="search"
+            placeholder="Rechercher un morceau..."
+            aria-label="Rechercher un morceau"
+    >
 </header>
 
-<div class="layout">
-    <aside class="sidebar"></aside>
+<main class="main">
 
-    <main class="main" id="accueil">
-        <section class="imports">
-            <div class="content" id="songscontainer"></div>
-            <div class="content" id="playlistcontainer"></div>
-        </section>
+    <section class="songs-section">
+        <h2>Accueil</h2>
 
-        <section class="library">
-            <h2>Ma bibliothèque</h2>
+        <div id="songscontainer"></div>
+    </section>
 
-            <div id="tracks-container">
-                Chargement des morceaux...
-            </div>
-            <audio id="audio-player" controls preload="metadata">
-                Ton navigateur ne supporte pas la lecture audio.
-            </audio>
-        </section>
+    <section class="library-section">
+        <h2>Ma bibliothèque</h2>
 
-        <section class="upload">
-            <div class="content" id="uploadcontainer">
-                <form action="/upload" method="POST" enctype="multipart/form-data">
-                   <input type="file" id="file" name="file" accept="audio/*">
-                   <button type="submit">Upload</button>
-                </form>
-            </div>
-        </section>
-    </main>
-</div>
+        <div id="tracks-container">
+            Chargement des morceaux...
+        </div>
 
+        <audio id="audio-player" controls preload="metadata">
+            Ton navigateur ne supporte pas la lecture audio.
+        </audio>
+    </section>
+
+    <section class="upload-section" id="importation">
+        <h2>Importer de la musique</h2>
+
+        <form action="/upload" method="POST" enctype="multipart/form-data">
+            <input
+                    type="file"
+                    id="file"
+                    name="file"
+                    accept="audio/*"
+            >
+
+            <button type="submit">Importer</button>
+        </form>
+    </section>
+
+</main>
 
 <script src="js/app.js"></script>
 <script src="js/library.js"></script>
+
 </body>
 </html>
