@@ -4,12 +4,14 @@ from importer import import_file
 from database import init_db
 from scanner import process_inbox
 from flask import jsonify
+from werkzeug.exceptions import RequestEntityTooLarge
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
 LIBRARY_DIR = os.path.join(os.path.dirname(BASE_DIR), "storage", "library")
 
 app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
+app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
 
 
 @app.route("/")
@@ -63,6 +65,10 @@ def get_library():
 @app.route("/audio/<path:filename>")
 def play_audio(filename):
     return send_from_directory(LIBRARY_DIR, filename)
+
+@app.errorhandler(RequestEntityTooLarge)
+def handle_file_too_large(error):
+    return "Fichier trop volumineux. Limite : 50 Mo.", 413
 
 
 if __name__ == "__main__":
