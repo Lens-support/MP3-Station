@@ -5,6 +5,7 @@ from database import init_db
 from scanner import process_inbox
 from flask import jsonify
 from werkzeug.exceptions import RequestEntityTooLarge
+from database import get_library_tracks
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
@@ -41,26 +42,25 @@ def upload():
 @app.route("/api/library")
 def get_library():
 
-    tracks = []
+    tracks = get_library_tracks()
 
-    for root, dirs, files in os.walk(LIBRARY_DIR):
-        for filename in files:
-
-            if filename.lower().endswith(".mp3"):
-
-                full_path = os.path.join(root, filename)
-
-                relative_path = os.path.relpath(
-                    full_path,
-                    LIBRARY_DIR
-                )
-
-                tracks.append({
-                    "filename": filename,
-                    "path": relative_path.replace("\\", "/")
-                })
-
-    return jsonify({"tracks": tracks})
+    return jsonify({
+        "tracks": [
+            {
+                "id": track[0],
+                "title": track[1],
+                "path": os.path.relpath(
+                    track[2], LIBRARY_DIR
+                ).replace("\\", "/"),
+                "duration": track[3],
+                "track_number": track[4],
+                "artist": track[5],
+                "album": track[6],
+                "cover_path": track[7]
+            }
+            for track in tracks
+        ]
+    })
 
 @app.route("/audio/<path:filename>")
 def play_audio(filename):
@@ -70,9 +70,9 @@ def play_audio(filename):
 def handle_file_too_large(error):
     return "Fichier trop volumineux. Limite : 50 Mo.", 413
 
+init_db()
 
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True)
 
 

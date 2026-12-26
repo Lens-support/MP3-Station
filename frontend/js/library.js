@@ -1,44 +1,119 @@
 
-async function loadLibrary() {
 
-    const response = await fetch("/api/library");
+function formatTrackDuration(seconds) {
 
-    if (!response.ok) {
-        throw new Error("Impossible de charger la bibliothèque");
+    if (!Number.isFinite(seconds)) {
+        return "";
     }
 
-    const data = await response.json();
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.floor(seconds % 60);
+
+    return minutes + ":" + String(remainingSeconds).padStart(2, "0");
+}
+
+
+
+function createTrackCard(track) {
+
+    const card = document.createElement("article");
+    card.className = "track-card";
+
+    
+    const cover = document.createElement("div");
+    cover.className = "track-cover";
+    cover.textContent = "♪";
+
+    
+    const info = document.createElement("div");
+    info.className = "track-info";
+
+    const title = document.createElement("h3");
+    title.className = "track-title";
+    title.textContent = track.title || "Titre inconnu";
+
+    const artist = document.createElement("p");
+    artist.className = "track-artist";
+    artist.textContent = track.artist || "Artiste inconnu";
+
+    const album = document.createElement("p");
+    album.className = "track-album";
+    album.textContent = track.album || "Album inconnu";
+
+    info.appendChild(title);
+    info.appendChild(artist);
+    info.appendChild(album);
+
+    
+    const duration = document.createElement("span");
+    duration.className = "track-duration";
+    duration.textContent = formatTrackDuration(track.duration);
+
+    
+    const playButton = document.createElement("button");
+    playButton.className = "track-play";
+    playButton.type = "button";
+    playButton.textContent = "▶";
+    playButton.setAttribute("aria-label", "Lire " + (track.title || "ce morceau"));
+
+    playButton.addEventListener("click", function() {
+
+        const encodedPath = track.path
+            .split("/")
+            .map(encodeURIComponent)
+            .join("/");
+
+        const audioUrl = "/audio/" + encodedPath;
+
+        window.loadTrack(audioUrl, track.title || "Titre inconnu");
+    });
+
+    
+    card.appendChild(cover);
+    card.appendChild(info);
+    card.appendChild(duration);
+    card.appendChild(playButton);
+
+    return card;
+}
+
+
+
+async function loadLibrary() {
 
     const container = document.getElementById("tracks-container");
-    const player = document.getElementById("audio-player");
 
-    container.innerHTML = "";
+    try {
 
-    for (const track of data.tracks) {
+        const response = await fetch("/api/library");
 
-        const trackElement = document.createElement("button");
+        if (!response.ok) {
+            throw new Error("Impossible de charger la bibliothèque");
+        }
 
-        trackElement.className = "track-item";
-        trackElement.textContent = track.filename;
+        const data = await response.json();
 
+        container.innerHTML = "";
 
-        trackElement.addEventListener("click", function() {
+        if (!Array.isArray(data.tracks) || data.tracks.length === 0) {
 
-            const encodedPath = track.path
-                .split("/")
-                .map(encodeURIComponent)
-                .join("/");
+            container.textContent = "Ta bibliothèque est vide.";
+            return;
+        }
 
-            const audioUrl = "/audio/" + encodedPath;
+        for (const track of data.tracks) {
 
-            loadTrack(audioUrl, track.filename);
-        });
+            const card = createTrackCard(track);
+            container.appendChild(card);
+        }
 
+    } catch (error) {
 
-        container.appendChild(trackElement);
+        console.error("Erreur bibliothèque :", error);
+        container.textContent = "Impossible de charger les morceaux.";
     }
 }
 
-loadLibrary().catch(error => {
-    console.error(error);
-});
+
+// Lancement
+loadLibrary();

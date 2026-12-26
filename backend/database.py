@@ -114,3 +114,27 @@ def add_track(meta, path):
 def update_path(track_id, new_path):
     with closing(_connect()) as conn, conn:
         conn.execute("UPDATE tracks SET file_path = ? WHERE id = ?", (new_path, track_id))
+
+def get_library_tracks():
+    with closing(_connect()) as conn:
+        return conn.execute("""
+            SELECT
+                tracks.id,
+                tracks.title,
+                tracks.file_path,
+                tracks.duration,
+                tracks.track_number,
+                Artists.name AS artist,
+                Albums.title AS album,
+                Albums.cover_path AS cover_path
+
+            FROM tracks
+
+            LEFT JOIN Albums
+                ON tracks.album_id = Albums.id
+
+            LEFT JOIN Artists
+                ON Albums.Artist_id = Artists.id
+
+            ORDER BY Artists.name, Albums.title, tracks.track_number
+        """).fetchall()
