@@ -4,10 +4,12 @@ import shutil
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 LIBRARY_DIR = os.path.join(os.path.dirname(BASE_DIR), "storage", "library")
+COVERS_DIR = os.path.join(os.path.dirname(BASE_DIR), "storage", "covers")
+
+os.makedirs(COVERS_DIR, exist_ok=True)
 
 
 def _clean(name):
-    # Retire les caractères interdits dans les noms de fichiers Windows
     return re.sub(r'[\\/:*?"<>|]', "_", name).strip() or "Inconnu"
 
 
@@ -27,3 +29,27 @@ def organize(path, meta):
 
     shutil.move(path, dest)
     return dest
+
+def save_cover(album_id, cover):
+
+    if not cover:
+        return None
+
+    extensions = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png"
+    }
+
+    extension = extensions.get(cover["mime"])
+
+    if not extension:
+        return None
+
+    filename = str(album_id) + extension
+
+    cover_path = os.path.join(COVERS_DIR, filename)
+
+    with open(cover_path, "wb") as file:
+        file.write(cover["data"])
+
+    return cover_path

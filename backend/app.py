@@ -10,6 +10,7 @@ from database import get_library_tracks
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
 LIBRARY_DIR = os.path.join(os.path.dirname(BASE_DIR), "storage", "library")
+COVERS_DIR = os.path.join(os.path.dirname(BASE_DIR), "storage", "covers")
 
 app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
@@ -69,6 +70,11 @@ def play_audio(filename):
 @app.errorhandler(RequestEntityTooLarge)
 def handle_file_too_large(error):
     return "Fichier trop volumineux. Limite : 50 Mo.", 413
+
+@app.route("/covers/<path:filename>")
+def get_cover(filename):
+
+    return send_from_directory(COVERS_DIR, filename)
 
 init_db()
 

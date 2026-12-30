@@ -101,14 +101,27 @@ def _get_or_create_album(conn, title, artist_id, year):
 
 
 def add_track(meta, path):
+
     with closing(_connect()) as conn, conn:
+
         artist_id = _get_or_create_artist(conn, meta["artist"])
-        album_id = _get_or_create_album(conn, meta["album"], artist_id, meta["year"])
-        return conn.execute(
+
+        album_id = _get_or_create_album(
+            conn,
+            meta["album"],
+            artist_id,
+            meta["year"]
+        )
+
+        track_id = conn.execute(
             "INSERT INTO tracks (title, album_id, track_number, duration, file_path) "
             "VALUES (?, ?, ?, ?, ?)",
-            (meta["title"], album_id, meta["track"], meta["duration"], path),
+            (meta["title"], album_id, meta["track"], meta["duration"], path)
         ).lastrowid
+
+        return track_id, album_id
+
+
 
 
 def update_path(track_id, new_path):
@@ -138,3 +151,24 @@ def get_library_tracks():
 
             ORDER BY Artists.name, Albums.title, tracks.track_number
         """).fetchall()
+
+def update_album_cover(album_id, cover_path):
+
+    if not cover_path:
+        return
+
+    with closing(_connect()) as conn, conn:
+        conn.execute(
+            "UPDATE Albums SET cover_path = ? WHERE id = ?",
+            (cover_path, album_id)
+        )
+
+def get_album_cover(album_id):
+
+    with closing(_connect()) as conn:
+        row = conn.execute(
+            "SELECT cover_path FROM Albums WHERE id = ?",
+            (album_id,)
+        ).fetchone()
+
+        return row[0] if row else None

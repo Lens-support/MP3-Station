@@ -23,3 +23,24 @@ def extract_metadata(path):
         "duration": round(audio.info.length),
     }
 
+def extract_cover(path):
+    audio = File(path)
+
+    if audio is None or audio.tags is None:
+        return None
+
+    covers = audio.tags.getall("APIC")
+
+    if not covers:
+        return None
+
+    cover = covers[0]
+
+    if not cover.data:
+        return None
+
+    return {
+        "data": cover.data,
+        "mime": cover.mime
+    }
+

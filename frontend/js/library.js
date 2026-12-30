@@ -21,8 +21,26 @@ function createTrackCard(track) {
 
     
     const cover = document.createElement("div");
-    cover.className = "track-cover";
+cover.className = "track-cover";
+
+if (track.cover_path) {
+
+    const image = document.createElement("img");
+
+    const filename = track.cover_path.split(/[\\/]/).pop();
+
+    image.src = "/covers/" + encodeURIComponent(filename);
+    image.alt = "Pochette de " + (track.album || "cet album");
+
+    image.onerror = function() {
+        cover.textContent = "♪";
+    };
+
+    cover.appendChild(image);
+
+} else {
     cover.textContent = "♪";
+}
 
     
     const info = document.createElement("div");
