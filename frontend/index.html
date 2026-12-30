@@ -15,12 +15,19 @@
 <header class="topbar">
     <h1 class="logo">MP3-Station</h1>
 
+    <form action="/search" method="GET" class="search-form">
     <input
-            type="search"
-            class="search"
-            placeholder="Rechercher un morceau..."
-            aria-label="Rechercher un morceau"
+        type="search"
+        name="q"
+        class="search"
+        placeholder="Rechercher un morceau..."
+        autocomplete="off"
     >
+
+    <button type="submit" aria-label="Rechercher">
+        
+    </button>
+    </form>
 </header>
 
 <main class="main">

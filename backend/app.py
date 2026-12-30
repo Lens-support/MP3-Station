@@ -1,24 +1,41 @@
 import os
-from flask import Flask, request, send_from_directory
+from flask import Flask, request, send_from_directory, jsonify, render_template
 from importer import import_file
 from database import init_db
 from scanner import process_inbox
 from flask import jsonify
 from werkzeug.exceptions import RequestEntityTooLarge
-from database import get_library_tracks
+from database import init_db, get_library_tracks, search_tracks
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(os.path.dirname(BASE_DIR), "frontend")
 LIBRARY_DIR = os.path.join(os.path.dirname(BASE_DIR), "storage", "library")
 COVERS_DIR = os.path.join(os.path.dirname(BASE_DIR), "storage", "covers")
 
-app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
+app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="", template_folder=FRONTEND_DIR)
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
 
 
 @app.route("/")
 def index():
     return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.route("/search")
+def search():
+    query = request.args.get("q", "").strip()
+
+    if not query:
+        return send_from_directory(FRONTEND_DIR, "search-rslt.html")
+
+    results = search_tracks(query)
+
+    return render_template(
+        "search-rslt.html",
+        query=query,
+        results=results
+    )
+
 
 
 @app.route("/upload", methods=["POST"])

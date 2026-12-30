@@ -323,6 +323,59 @@ input[type="file"]::file-selector-button {
     cursor: pointer;
 }
 
+
+/* RECHERCHE */
+
+.topbar a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.topbar form {
+    width: min(320px, 100%);
+}
+
+.topbar form .search {
+    width: 100%;
+}
+
+.search-query {
+    margin-bottom: 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.search-query strong {
+    color: var(--bleu-pale);
+}
+
+#search-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    column-gap: 2rem;
+}
+
+.search-empty {
+    padding: 3rem 1rem;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-muted);
+}
+
+.search-empty span {
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--bleu);
+    font-size: 2.5rem;
+}
+
+.search-empty h3 {
+    margin-bottom: 0.5rem;
+    color: var(--text);
+}
+
+
 /* MOBILE */
 
 @media (max-width: 700px) {

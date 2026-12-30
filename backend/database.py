@@ -152,6 +152,42 @@ def get_library_tracks():
             ORDER BY Artists.name, Albums.title, tracks.track_number
         """).fetchall()
 
+
+def search_tracks(query):
+    if not query or not query.strip():
+        return []
+
+    search = f"%{query.strip()}%"
+
+    with closing(_connect()) as conn:
+        return conn.execute("""
+            SELECT
+                tracks.id,
+                tracks.title,
+                tracks.file_path,
+                tracks.duration,
+                tracks.track_number,
+                Artists.name AS artist,
+                Albums.title AS album,
+                Albums.cover_path AS cover_path
+
+            FROM tracks
+
+            LEFT JOIN Albums
+                ON tracks.album_id = Albums.id
+
+            LEFT JOIN Artists
+                ON Albums.Artist_id = Artists.id
+
+            WHERE
+                tracks.title LIKE ?
+                OR Artists.name LIKE ?
+                OR Albums.title LIKE ?
+
+            ORDER BY Artists.name, Albums.title, tracks.track_number
+        """, (search, search, search)).fetchall()
+
+
 def update_album_cover(album_id, cover_path):
 
     if not cover_path:

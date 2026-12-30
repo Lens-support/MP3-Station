@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Recherche - MP3-Station</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <a href="/" class="logo">
+        MP3-Station
+    </a>
+
+    <form action="/search" method="GET">
+        <input
+            type="search"
+            name="q"
+            class="search"
+            placeholder="Rechercher un morceau..."
+            value="{{ query }}"
+            aria-label="Rechercher un morceau"
+        >
+    </form>
+
+</header>
+
+
+<main class="main">
+
+    <section class="search-section">
+
+        <h2>Résultats de recherche</h2>
+
+        <p class="search-query">
+            Recherche : <strong>{{ query }}</strong>
+        </p>
+
+        <div id="search-results">
+
+            {% if results %}
+
+                {% for track in results %}
+
+                    <article class="track-card">
+
+                        <div class="track-cover">
+
+                            {% if track[7] %}
+                                <img
+                                    src="/covers/{{ track[7].split('/')[-1].split('\\')[-1] }}"
+                                    alt="Pochette de {{ track[6] }}"
+                                >
+                            {% else %}
+                                ♪
+                            {% endif %}
+
+                        </div>
+
+                        <div class="track-info">
+
+                            <h3 class="track-title">
+                                {{ track[1] }}
+                            </h3>
+
+                            <p class="track-artist">
+                                {{ track[5] or "Artiste inconnu" }}
+                            </p>
+
+                            <p class="track-album">
+                                {{ track[6] or "Album inconnu" }}
+                            </p>
+
+                        </div>
+
+                        <span class="track-duration">
+                            {{ track[3] // 60 }}:{{ "%02d" | format(track[3] % 60) }}
+                        </span>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="search-empty">
+
+                    <span>♪</span>
+
+                    <h3>Aucun morceau trouvé</h3>
+
+                    <p>
+                        Essaie avec un autre titre, artiste ou album.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
