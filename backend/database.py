@@ -5,6 +5,9 @@ from contextlib import closing
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(os.path.dirname(BASE_DIR), "database", "music.db")
 
+class DuplicateTrackError(Exception):
+    pass
+
 
 def _connect():
     conn = sqlite3.connect(DB_PATH)
@@ -42,11 +45,12 @@ def init_db():
                 track_number INTEGER,
                 duration INTEGER,
                 file_path TEXT,
+                sha256 TEXT,
 
                 FOREIGN KEY (album_id)
-                    REFERENCES Albums(id)
-                    ON DELETE SET NULL
-            );
+                   REFERENCES Albums(id)
+                   ON DELETE SET NULL
+           );
 
             CREATE TABLE IF NOT EXISTS playlist (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,6 +84,23 @@ def init_db():
             ON playlist_tracks(playlist_id, position);
         """)
 
+        columns = conn.execute(
+            "PRAGMA table_info(tracks)"
+        ).fetchall()
+
+        column_names = [column[1] for column in columns]
+
+        if "sha256" not in column_names:
+            conn.execute(
+                "ALTER TABLE tracks ADD COLUMN sha256 TEXT"
+            )
+
+        conn.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_tracks_sha256
+            ON tracks(sha256)
+            WHERE sha256 IS NOT NULL
+        """)
+
 
 def _get_or_create_artist(conn, name):
     row = conn.execute("SELECT id FROM Artists WHERE name = ?", (name,)).fetchone()
@@ -100,9 +121,19 @@ def _get_or_create_album(conn, title, artist_id, year):
     ).lastrowid
 
 
-def add_track(meta, path):
+def add_track(meta, path, sha256):
 
     with closing(_connect()) as conn, conn:
+
+        existing = conn.execute(
+            "SELECT id FROM tracks WHERE sha256 = ?",
+            (sha256,)
+        ).fetchone()
+
+        if existing:
+            raise DuplicateTrackError(
+                "Ce morceau existe déjà dans la bibliothèque."
+            )
 
         artist_id = _get_or_create_artist(conn, meta["artist"])
 
@@ -114,9 +145,25 @@ def add_track(meta, path):
         )
 
         track_id = conn.execute(
-            "INSERT INTO tracks (title, album_id, track_number, duration, file_path) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (meta["title"], album_id, meta["track"], meta["duration"], path)
+            """
+            INSERT INTO tracks (
+                title,
+                album_id,
+                track_number,
+                duration,
+                file_path,
+                sha256
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                meta["title"],
+                album_id,
+                meta["track"],
+                meta["duration"],
+                path,
+                sha256
+            )
         ).lastrowid
 
         return track_id, album_id

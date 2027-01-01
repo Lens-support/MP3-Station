@@ -38,23 +38,52 @@ def search():
 
 
 
+
 @app.route("/upload", methods=["POST"])
 def upload():
+
     f = request.files.get("file")
+
     if not f or f.filename == "":
-        return "Aucun fichier", 400
+        return "Aucun fichier sélectionné.", 400
 
     try:
         chemin = import_file(f)
+
     except ValueError as e:
         return str(e), 400
 
     resultats = process_inbox()
 
-    if not resultats:
-        return "Fichier importé, mais aucun morceau traité.", 500
+    traites = resultats["traites"]
+    doublons = resultats["doublons"]
+    erreurs = resultats["erreurs"]
 
-    return f"Importé et organisé : {os.path.basename(chemin)}"
+    messages = []
+
+    if traites:
+        messages.append(
+            f"{len(traites)} morceau(x) importé(s) avec succès."
+        )
+
+    if doublons:
+        for fichier in doublons:
+            messages.append(
+                f"Import annulé : {fichier} existe déjà "
+                "dans votre bibliothèque."
+            )
+
+    if erreurs:
+        for erreur in erreurs:
+            messages.append(
+                f"Erreur avec {erreur['file']} : {erreur['error']}"
+            )
+
+    if not messages:
+        messages.append("Aucun morceau n'a été traité.")
+
+    return "\n".join(messages)
+
 
 
 @app.route("/api/library")
